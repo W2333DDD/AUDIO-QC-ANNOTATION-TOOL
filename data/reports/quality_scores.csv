@@ -1,0 +1,8 @@
+﻿audio_id,file_name,quality_score,band,issue_count,issue_codes
+zh_missing_999,zh_missing_999.wav,60,needs_review,1,M001
+zh_yue_003,zh_yue_003.wav,65,needs_review,2,"L001,T003"
+zh_sc_002,zh_sc_002.wav,70,light_review,1,T001
+badname004,badname004.wav,75,light_review,3,"A002,A005,L002"
+zh_sh_006,zh_sh_006.wav,80,light_review,1,M002
+zh_tw_005,zh_tw_005.wav,85,light_review,1,T004
+zh_bj_001,zh_bj_001.wav,100,pass,0,

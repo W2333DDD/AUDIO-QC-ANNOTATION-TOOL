@@ -1,0 +1,10 @@
+﻿audio_id,file_name,segment_index,issue_code,issue_level,source,issue_message,suggested_action
+badname004,badname004.wav,,A005,low,audio,File name does not match language_region_id.ext.,"Rename the file, for example zh_bj_001.wav."
+badname004,badname004.wav,,A002,medium,audio,Unexpected sample rate: 8000 Hz.,Resample or confirm this sample rate is accepted by the task guideline.
+zh_sc_002,zh_sc_002.wav,0,T001,high,annotation,Transcript is empty.,Send this item back for transcription or mark it explicitly as unintelligible.
+zh_yue_003,zh_yue_003.wav,0,T003,high,annotation,Segment end 9.800s exceeds audio duration 2.800s.,Review audio segmentation and timestamp boundaries.
+zh_yue_003,zh_yue_003.wav,0,L001,medium,annotation,Missing required label: intonation.,Fill every required prosodic and audio-quality label.
+badname004,badname004.wav,0,L002,medium,annotation,Invalid noise label: super_loud.,"Use one of: crowd_noise, high, low, medium, music_background, none, traffic_noise, uncertain."
+zh_tw_005,zh_tw_005.wav,1,T004,medium,annotation,Overlapping segments: #0 (0.000-1.600) and #1 (1.200-2.600).,Check whether this is true overlap or a segmentation mistake.
+zh_missing_999,zh_missing_999.wav,,M001,high,annotation,Referenced audio file is missing: zh_missing_999.wav.,Restore the audio file or remove this annotation from the batch.
+zh_sh_006,zh_sh_006.wav,,M002,medium,annotation,Audio file has no annotation record.,Create an annotation record or remove the unused audio from this batch.

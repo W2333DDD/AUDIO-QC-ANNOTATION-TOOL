@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Audio Annotation QA Prototype</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --line: #d9dee7;
+      --text: #172033;
+      --muted: #627084;
+      --accent: #146c5d;
+      --accent-strong: #0e5146;
+      --warn-bg: #fff5d8;
+      --warn-line: #e4b84e;
+      --bad-bg: #ffe6e1;
+      --bad-line: #dd735f;
+      --ok-bg: #e7f6ef;
+      --ok-line: #78b89a;
+      --focus: #3b82f6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      font-size: 15px;
+    }
+
+    header {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    button, select, input, textarea {
+      font: inherit;
+    }
+
+    button {
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      padding: 0 12px;
+      cursor: pointer;
+    }
+
+    button.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: white;
+    }
+
+    button.primary:hover {
+      background: var(--accent-strong);
+    }
+
+    button:hover {
+      border-color: var(--muted);
+    }
+
+    main {
+      min-height: calc(100vh - 64px);
+      display: grid;
+      grid-template-columns: minmax(260px, 320px) minmax(360px, 1fr) minmax(360px, 520px);
+      gap: 1px;
+      background: var(--line);
+    }
+
+    section {
+      min-width: 0;
+      background: var(--panel);
+      padding: 18px;
+      overflow: auto;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.3;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .file-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .file-row {
+      width: 100%;
+      min-height: 56px;
+      display: grid;
+      align-items: center;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      text-align: left;
+    }
+
+    .file-row.active {
+      border-color: var(--accent);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .file-name {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 650;
+    }
+
+    .file-meta {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 4px;
+    }
+
+    .badge {
+      min-width: 74px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+      background: #f9fafb;
+    }
+
+    .badge.pass {
+      border-color: var(--ok-line);
+      background: var(--ok-bg);
+      color: #276749;
+    }
+
+    .badge.review {
+      border-color: var(--warn-line);
+      background: var(--warn-bg);
+      color: #7a5614;
+    }
+
+    .badge.high {
+      border-color: var(--bad-line);
+      background: var(--bad-bg);
+      color: #8c2d1c;
+    }
+
+    .drop-zone {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      border: 1px dashed var(--line);
+      border-radius: 6px;
+      background: #fbfcfd;
+      margin-bottom: 14px;
+    }
+
+    .drop-zone label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    audio {
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .metadata-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .metric {
+      min-height: 62px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fbfcfd;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+
+    .metric-value {
+      overflow-wrap: anywhere;
+      font-weight: 650;
+    }
+
+    .issue-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .issue {
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid var(--warn-line);
+      background: var(--warn-bg);
+      color: #4c3a12;
+      line-height: 1.45;
+    }
+
+    .issue.high {
+      border-color: var(--bad-line);
+      background: var(--bad-bg);
+      color: #612014;
+    }
+
+    .issue.ok {
+      border-color: var(--ok-line);
+      background: var(--ok-bg);
+      color: #245a3f;
+    }
+
+    form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    textarea, input[type="number"], input[type="text"], select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 9px 10px;
+      background: white;
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    textarea:focus, input:focus, select:focus {
+      outline: 2px solid color-mix(in srgb, var(--focus) 35%, transparent);
+      border-color: var(--focus);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 4px;
+    }
+
+    .hint {
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 13px;
+    }
+
+    @media (max-width: 1050px) {
+      main {
+        grid-template-columns: 280px 1fr;
+      }
+
+      section.editor {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 720px) {
+      header {
+        height: auto;
+        min-height: 64px;
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 14px 16px;
+        gap: 8px;
+      }
+
+      main {
+        grid-template-columns: 1fr;
+      }
+
+      section.editor {
+        grid-column: auto;
+      }
+
+      .grid-2, .grid-3, .metadata-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>中文语音标注质检原型</h1>
+    <div class="actions">
+      <button id="markApproved">通过</button>
+      <button id="markReview">需复核</button>
+      <button class="primary" id="exportJson">导出 JSON</button>
+      <button id="exportCsv">导出 CSV</button>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="section-title">
+        <h2>Batch</h2>
+        <span class="badge review" id="batchBadge">demo</span>
+      </div>
+      <div class="drop-zone">
+        <label>
+          标注 JSON/JSONL
+          <input type="file" id="annotationFile" accept=".json,.jsonl">
+        </label>
+        <label>
+          当前音频文件
+          <input type="file" id="audioFile" accept="audio/*">
+        </label>
+      </div>
+      <div class="file-list" id="fileList"></div>
+    </section>
+
+    <section>
+      <div class="section-title">
+        <h2>Audio</h2>
+        <span class="badge" id="statusBadge">pending</span>
+      </div>
+      <audio id="audioPlayer" controls></audio>
+      <div class="metadata-grid">
+        <div class="metric">
+          <div class="metric-label">Audio ID</div>
+          <div class="metric-value" id="metricAudioId"></div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">File</div>
+          <div class="metric-value" id="metricFile"></div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Language</div>
+          <div class="metric-value" id="metricLanguage"></div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Dialect / Region</div>
+          <div class="metric-value" id="metricDialect"></div>
+        </div>
+      </div>
+      <div class="section-title">
+        <h2>QA Signals</h2>
+      </div>
+      <div class="issue-list" id="issueList"></div>
+    </section>
+
+    <section class="editor">
+      <div class="section-title">
+        <h2>Annotation</h2>
+        <span class="hint" id="segmentCounter"></span>
+      </div>
+      <form id="annotationForm">
+        <div class="grid-2">
+          <div class="field">
+            <label for="startInput">Start</label>
+            <input type="number" id="startInput" step="0.01" min="0">
+          </div>
+          <div class="field">
+            <label for="endInput">End</label>
+            <input type="number" id="endInput" step="0.01" min="0">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="transcriptInput">Transcript</label>
+          <textarea id="transcriptInput"></textarea>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="accentInput">口音</label>
+            <select id="accentInput"></select>
+          </div>
+          <div class="field">
+            <label for="noiseInput">噪声</label>
+            <select id="noiseInput"></select>
+          </div>
+          <div class="field">
+            <label for="speechRateInput">语速</label>
+            <select id="speechRateInput"></select>
+          </div>
+          <div class="field">
+            <label for="emotionInput">情绪</label>
+            <select id="emotionInput"></select>
+          </div>
+          <div class="field">
+            <label for="pauseInput">停顿</label>
+            <select id="pauseInput"></select>
+          </div>
+          <div class="field">
+            <label for="intonationInput">语调</label>
+            <select id="intonationInput"></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="notesInput">Review Notes</label>
+          <input type="text" id="notesInput">
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const labelOptions = {
+      accent: ["standard_mandarin", "northern_mandarin", "southern_mandarin", "sichuanese_accent", "cantonese_accent", "taiwan_mandarin", "other", "uncertain"],
+      noise: ["none", "low", "medium", "high", "music_background", "crowd_noise", "traffic_noise", "uncertain"],
+      speech_rate: ["slow", "normal", "fast", "very_fast", "variable"],
+      emotion: ["neutral", "happy", "angry", "sad", "surprised", "tired", "uncertain"],
+      pause: ["none", "short_pause", "long_pause", "filled_pause", "repeated_pause"],
+      intonation: ["flat", "rising", "falling", "rising_falling", "emphatic", "uncertain"]
+    };
+
+    let records = [
+      {
+        audio_id: "zh_bj_001",
+        file_name: "zh_bj_001.wav",
+        language: "zh",
+        region_or_dialect: "Beijing Mandarin",
+        review_status: "approved",
+        notes: "Clean sample.",
+        segments: [{
+          start: 0,
+          end: 2.4,
+          transcript: "今天的天气挺好的，我们下午去公园吧。",
+          accent: "northern_mandarin",
+          noise: "low",
+          speech_rate: "normal",
+          emotion: "neutral",
+          pause: "none",
+          intonation: "falling"
+        }]
+      },
+      {
+        audio_id: "zh_sc_002",
+        file_name: "zh_sc_002.wav",
+        language: "zh",
+        region_or_dialect: "Sichuan Mandarin",
+        review_status: "pending",
+        notes: "Transcript intentionally left empty.",
+        segments: [{
+          start: 0,
+          end: 2,
+          transcript: "",
+          accent: "sichuanese_accent",
+          noise: "medium",
+          speech_rate: "fast",
+          emotion: "happy",
+          pause: "short_pause",
+          intonation: "rising"
+        }]
+      }
+    ];
+
+    let activeIndex = 0;
+
+    const ids = {
+      fileList: document.getElementById("fileList"),
+      audioPlayer: document.getElementById("audioPlayer"),
+      statusBadge: document.getElementById("statusBadge"),
+      batchBadge: document.getElementById("batchBadge"),
+      issueList: document.getElementById("issueList"),
+      metricAudioId: document.getElementById("metricAudioId"),
+      metricFile: document.getElementById("metricFile"),
+      metricLanguage: document.getElementById("metricLanguage"),
+      metricDialect: document.getElementById("metricDialect"),
+      segmentCounter: document.getElementById("segmentCounter"),
+      startInput: document.getElementById("startInput"),
+      endInput: document.getElementById("endInput"),
+      transcriptInput: document.getElementById("transcriptInput"),
+      accentInput: document.getElementById("accentInput"),
+      noiseInput: document.getElementById("noiseInput"),
+      speechRateInput: document.getElementById("speechRateInput"),
+      emotionInput: document.getElementById("emotionInput"),
+      pauseInput: document.getElementById("pauseInput"),
+      intonationInput: document.getElementById("intonationInput"),
+      notesInput: document.getElementById("notesInput")
+    };
+
+    function fillSelect(select, values) {
+      select.innerHTML = "";
+      values.forEach(value => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = value;
+        select.appendChild(option);
+      });
+    }
+
+    fillSelect(ids.accentInput, labelOptions.accent);
+    fillSelect(ids.noiseInput, labelOptions.noise);
+    fillSelect(ids.speechRateInput, labelOptions.speech_rate);
+    fillSelect(ids.emotionInput, labelOptions.emotion);
+    fillSelect(ids.pauseInput, labelOptions.pause);
+    fillSelect(ids.intonationInput, labelOptions.intonation);
+
+    function currentRecord() {
+      return records[activeIndex];
+    }
+
+    function currentSegment() {
+      const record = currentRecord();
+      if (!record.segments || !record.segments.length) {
+        record.segments = [{ start: 0, end: 0, transcript: "" }];
+      }
+      return record.segments[0];
+    }
+
+    function getIssues(record) {
+      const segment = record.segments && record.segments[0] ? record.segments[0] : {};
+      const issues = [];
+      if (!segment.transcript || !segment.transcript.trim()) {
+        issues.push({ level: "high", text: "T001 transcript 为空，需要补标或标记为无法听清。" });
+      }
+      if (Number(segment.start) >= Number(segment.end)) {
+        issues.push({ level: "high", text: "T002 时间戳顺序异常，start 必须小于 end。" });
+      }
+      ["accent", "noise", "speech_rate", "emotion", "pause", "intonation"].forEach(label => {
+        if (!segment[label]) {
+          issues.push({ level: "review", text: `L001 缺少 ${label} 标签。` });
+        }
+      });
+      if (!record.review_status || record.review_status === "needs_review") {
+        issues.push({ level: "review", text: "Q001 当前样本仍在复核队列中。" });
+      }
+      return issues;
+    }
+
+    function statusClass(record) {
+      const issues = getIssues(record);
+      if (issues.some(issue => issue.level === "high")) return "high";
+      if (issues.length) return "review";
+      return "pass";
+    }
+
+    function renderFileList() {
+      ids.fileList.innerHTML = "";
+      records.forEach((record, index) => {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = `file-row ${index === activeIndex ? "active" : ""}`;
+        row.innerHTML = `
+          <span>
+            <span class="file-name">${record.file_name || record.audio_id || "untitled"}</span>
+            <span class="file-meta">${record.region_or_dialect || "unknown region"}</span>
+          </span>
+          <span class="badge ${statusClass(record)}">${record.review_status || "pending"}</span>
+        `;
+        row.addEventListener("click", () => {
+          saveForm();
+          activeIndex = index;
+          render();
+        });
+        ids.fileList.appendChild(row);
+      });
+      const highCount = records.filter(record => statusClass(record) === "high").length;
+      ids.batchBadge.textContent = `${records.length} items`;
+      ids.batchBadge.className = highCount ? "badge high" : "badge pass";
+    }
+
+    function renderIssues(record) {
+      const issues = getIssues(record);
+      ids.issueList.innerHTML = "";
+      if (!issues.length) {
+        const ok = document.createElement("div");
+        ok.className = "issue ok";
+        ok.textContent = "当前片段没有发现阻塞性质检问题。";
+        ids.issueList.appendChild(ok);
+        return;
+      }
+      issues.forEach(issue => {
+        const item = document.createElement("div");
+        item.className = `issue ${issue.level === "high" ? "high" : ""}`;
+        item.textContent = issue.text;
+        ids.issueList.appendChild(item);
+      });
+    }
+
+    function renderForm(record) {
+      const segment = currentSegment();
+      ids.metricAudioId.textContent = record.audio_id || "";
+      ids.metricFile.textContent = record.file_name || "";
+      ids.metricLanguage.textContent = record.language || "";
+      ids.metricDialect.textContent = record.region_or_dialect || "";
+      ids.segmentCounter.textContent = `segment 1 / ${(record.segments || []).length || 1}`;
+      ids.statusBadge.textContent = record.review_status || "pending";
+      ids.statusBadge.className = `badge ${statusClass(record)}`;
+
+      ids.startInput.value = segment.start ?? 0;
+      ids.endInput.value = segment.end ?? 0;
+      ids.transcriptInput.value = segment.transcript || "";
+      ids.accentInput.value = segment.accent || "uncertain";
+      ids.noiseInput.value = segment.noise || "uncertain";
+      ids.speechRateInput.value = segment.speech_rate || "normal";
+      ids.emotionInput.value = segment.emotion || "uncertain";
+      ids.pauseInput.value = segment.pause || "none";
+      ids.intonationInput.value = segment.intonation || "uncertain";
+      ids.notesInput.value = record.notes || "";
+    }
+
+    function render() {
+      renderFileList();
+      renderForm(currentRecord());
+      renderIssues(currentRecord());
+    }
+
+    function saveForm() {
+      const record = currentRecord();
+      const segment = currentSegment();
+      segment.start = Number(ids.startInput.value || 0);
+      segment.end = Number(ids.endInput.value || 0);
+      segment.transcript = ids.transcriptInput.value;
+      segment.accent = ids.accentInput.value;
+      segment.noise = ids.noiseInput.value;
+      segment.speech_rate = ids.speechRateInput.value;
+      segment.emotion = ids.emotionInput.value;
+      segment.pause = ids.pauseInput.value;
+      segment.intonation = ids.intonationInput.value;
+      record.notes = ids.notesInput.value;
+    }
+
+    document.getElementById("annotationForm").addEventListener("input", () => {
+      saveForm();
+      renderFileList();
+      renderIssues(currentRecord());
+      ids.statusBadge.className = `badge ${statusClass(currentRecord())}`;
+    });
+
+    document.getElementById("markApproved").addEventListener("click", () => {
+      saveForm();
+      currentRecord().review_status = "approved";
+      render();
+    });
+
+    document.getElementById("markReview").addEventListener("click", () => {
+      saveForm();
+      currentRecord().review_status = "needs_review";
+      render();
+    });
+
+    document.getElementById("audioFile").addEventListener("change", event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      ids.audioPlayer.src = URL.createObjectURL(file);
+      currentRecord().file_name = file.name;
+      render();
+    });
+
+    document.getElementById("annotationFile").addEventListener("change", event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || "");
+        const parsed = file.name.endsWith(".jsonl")
+          ? text.split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line))
+          : JSON.parse(text);
+        records = Array.isArray(parsed) ? parsed : parsed.items || [];
+        activeIndex = 0;
+        render();
+      };
+      reader.readAsText(file);
+    });
+
+    function download(name, content, type) {
+      const blob = new Blob([content], { type });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = name;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    document.getElementById("exportJson").addEventListener("click", () => {
+      saveForm();
+      download("annotations_reviewed.json", JSON.stringify(records, null, 2), "application/json");
+    });
+
+    document.getElementById("exportCsv").addEventListener("click", () => {
+      saveForm();
+      const header = ["audio_id", "file_name", "start", "end", "transcript", "accent", "noise", "speech_rate", "emotion", "pause", "intonation", "review_status", "notes"];
+      const rows = [header.join(",")];
+      records.forEach(record => {
+        (record.segments || []).forEach(segment => {
+          const row = [
+            record.audio_id,
+            record.file_name,
+            segment.start,
+            segment.end,
+            segment.transcript,
+            segment.accent,
+            segment.noise,
+            segment.speech_rate,
+            segment.emotion,
+            segment.pause,
+            segment.intonation,
+            record.review_status,
+            record.notes
+          ].map(value => `"${String(value ?? "").replaceAll('"', '""')}"`);
+          rows.push(row.join(","));
+        });
+      });
+      download("annotations_reviewed.csv", rows.join("\n"), "text/csv;charset=utf-8");
+    });
+
+    render();
+  </script>
+</body>
+</html>
+

@@ -1,0 +1,4 @@
+"""Audio annotation QA toolkit."""
+
+__version__ = "0.1.0"
+
